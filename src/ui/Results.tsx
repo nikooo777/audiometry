@@ -67,11 +67,7 @@ export function Results({
           { label: 'right', color: '#ffcc66', cells: right },
         ]}
       />
-      <div className="row" style={{ gap: '1.25rem' }}>
-        <LegendDot color="#5aa9ff" label="binaural" />
-        <LegendDot color="#38d39f" label="left" />
-        <LegendDot color="#ffcc66" label="right" />
-      </div>
+      <p className="muted">Hover any point on the chart for its detailed result.</p>
 
       <div className="row" style={{ gap: '1rem' }}>
         {asym && (
@@ -102,14 +98,5 @@ export function Results({
         <button className="primary" onClick={onRestart}>New test</button>
       </div>
     </div>
-  )
-}
-
-function LegendDot({ color, label }: { color: string; label: string }) {
-  return (
-    <span className="row" style={{ gap: 6 }}>
-      <span style={{ width: 12, height: 12, borderRadius: 999, background: color, display: 'inline-block' }} />
-      {label}
-    </span>
   )
 }

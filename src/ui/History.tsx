@@ -23,6 +23,18 @@ function toRelativeCells(cells: CellResult[], cal: Calibration): CellResult[] {
   }))
 }
 
+/** The binaural/left/right channels of a single session, matching the Results
+ *  view colors. Empty channels (e.g. a binaural-only session) are dropped. */
+function channelSeries(s: Session) {
+  const left = s.monaural.filter((c) => c.ear === 'left')
+  const right = s.monaural.filter((c) => c.ear === 'right')
+  return [
+    { label: 'binaural', color: '#5aa9ff', cells: toRelativeCells(s.binaural, s.calibration) },
+    { label: 'left', color: '#38d39f', cells: toRelativeCells(left, s.calibration) },
+    { label: 'right', color: '#ffcc66', cells: toRelativeCells(right, s.calibration) },
+  ].filter((c) => c.cells.length > 0)
+}
+
 export function History({
   onBack,
   onSessionsChanged,
@@ -67,11 +79,14 @@ export function History({
     return w
   }, [chosen])
 
-  const series = chosen.map((s, i) => ({
-    label: new Date(s.startedAt).toLocaleString(),
-    color: COLORS[i % COLORS.length],
-    cells: toRelativeCells(s.binaural, s.calibration),
-  }))
+  const compareMode = chosen.length > 1
+  const series = compareMode
+    ? chosen.map((s, i) => ({
+        label: new Date(s.startedAt).toLocaleString(),
+        color: COLORS[i % COLORS.length],
+        cells: toRelativeCells(s.binaural, s.calibration),
+      }))
+    : chosen.flatMap(channelSeries)
 
   async function onImport(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
@@ -125,7 +140,11 @@ export function History({
                 requestedTopHz={Math.max(...chosen.map((s) => s.requestedTopHz))}
                 series={series}
               />
-              <p className="muted">Overlaying the binaural curve of each selected session.</p>
+              <p className="muted">
+                {compareMode
+                  ? 'Overlaying the binaural curve of each selected session.'
+                  : 'Showing binaural, left and right channels for this session.'}
+              </p>
             </>
           )}
 
