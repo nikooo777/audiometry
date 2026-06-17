@@ -1,0 +1,12 @@
+# Local-only reference material — copyright-protected, do not commit
+ISO-226-2023.pdf
+
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Logs / local
+*.log
+.DS_Store
+.codex-review-session
